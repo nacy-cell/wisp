@@ -1,7 +1,10 @@
-GO        ?= go
-BUILD_DIR := bin
-BINARY    := wisp
-LDFLAGS   := -s -w
+GO          ?= go
+BUILD_DIR   := bin
+BINARY      := wisp
+LDFLAGS     := -s -w
+CGO_ENABLED ?= 0
+
+export CGO_ENABLED
 
 ifeq ($(OS),Windows_NT)
 BINARY := wisp.exe
