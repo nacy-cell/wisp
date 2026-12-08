@@ -1,0 +1,16 @@
+# Build output
+/bin/
+/dist/
+/wisp
+/wisp.exe
+
+# Local databases (tests use WISP_DB_PATH)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# IDE / OS
+.idea/
+.DS_Store
+Thumbs.db
