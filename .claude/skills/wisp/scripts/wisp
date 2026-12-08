@@ -1,0 +1,33 @@
+#!/bin/sh
+# Locate and run the wisp CLI for the /wisp skill.
+set -eu
+
+if [ -n "${WISP_BIN:-}" ]; then
+	exec "$WISP_BIN" "$@"
+fi
+
+# Prefer a binary already on PATH, but never re-exec this wrapper.
+self=$0
+found=$(command -v wisp 2>/dev/null || true)
+if [ -n "$found" ] && [ "$found" != "$self" ]; then
+	exec "$found" "$@"
+fi
+
+script_dir=$(CDPATH= cd "$(dirname "$0")" && pwd)
+repo_root=$(CDPATH= cd "$script_dir/../../../.." && pwd)
+
+for candidate in \
+	"$repo_root/bin/wisp" \
+	"$repo_root/bin/wisp.exe" \
+	"${HOME:-}/go/bin/wisp" \
+	"${HOME:-}/go/bin/wisp.exe" \
+	"${HOME:-}/.local/bin/wisp" \
+	"${HOME:-}/.local/bin/wisp.exe"
+do
+	if [ -f "$candidate" ] && [ -x "$candidate" ]; then
+		exec "$candidate" "$@"
+	fi
+done
+
+echo "wisp: binary not found; put wisp on PATH or set WISP_BIN" >&2
+exit 127

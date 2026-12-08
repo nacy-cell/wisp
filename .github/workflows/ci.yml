@@ -42,6 +42,23 @@ jobs:
       - name: Test
         run: go test ./...
 
+      - name: Build for skill smoke test
+        shell: bash
+        run: |
+          mkdir -p bin
+          go build -trimpath -ldflags="-s -w" -o bin/ ./cmd/wisp
+
+      - name: Skill wrapper smoke test
+        shell: bash
+        env:
+          WISP_DB_PATH: wisp-ci.db
+        run: |
+          set -euo pipefail
+          trap 'rm -f wisp-ci.db' EXIT
+          id=$(bash .claude/skills/wisp/scripts/wisp "ci smoke")
+          test "$id" = "1"
+          bash .claude/skills/wisp/scripts/wisp | grep -qx "1. ci smoke"
+
   cross-build:
     name: Build / ${{ matrix.goos }}-${{ matrix.goarch }}
     runs-on: ubuntu-latest
